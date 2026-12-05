@@ -1,59 +1,13 @@
 import { Router, Response } from 'express';
 import { z } from 'zod';
-import { env } from '../config/env.js';
+import { getGeminiConfig } from '../config/env.js';
 import { prisma } from '../config/prisma.js';
 import { AuthRequest, requireAuth } from '../middleware/auth.js';
 import { AppError, asyncHandler } from '../middleware/errorHandler.js';
+import { callGemini, getResolvedWorkingModel } from '../services/geminiService.js';
 
 const router = Router();
 router.use(requireAuth);
-
-const SYSTEM_GUARDRAILS = `You are CareerTrack AI, an ethical career assistant.
-STRICT RULES:
-1. Base all analysis ONLY on the provided resume text, job description, and user details.
-2. NEVER invent, fabricate, or exaggerate user qualifications, work history, degrees, certifications, metrics, or job application outcomes.
-3. If information is missing from the resume or job description, explicitly mark it as "Not provided" or "Missing from input".
-4. Return concise, practical, structured JSON when requested.`;
-
-async function callGemini(prompt: string): Promise<string> {
-  if (!env.GEMINI_API_KEY) {
-    throw new AppError(
-      'AI Career Assistant is not configured. Add GEMINI_API_KEY in backend/.env to enable AI features. All core tracking features remain fully operational.',
-      503
-    );
-  }
-
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    env.GEMINI_MODEL
-  )}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
-
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_GUARDRAILS }] },
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.3,
-        maxOutputTokens: 2048,
-      },
-    }),
-  });
-
-  if (!response.ok) {
-    const errText = await response.text().catch(() => '');
-    throw new AppError(`Gemini API request failed (${response.status}): ${errText.slice(0, 200)}`, 502);
-  }
-
-  const payload = (await response.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  const text = payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-  if (!text) {
-    throw new AppError('Gemini API returned an empty response', 502);
-  }
-  return text;
-}
 
 function parseJsonOrFallback(raw: string): Record<string, unknown> {
   const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
@@ -79,11 +33,14 @@ async function resolveResumeText(userId: string, resumeId?: string, resumeText?:
 }
 
 router.get('/status', (_req, res: Response) => {
+  const { apiKey, model } = getGeminiConfig();
+  const configured = Boolean(apiKey);
+  const activeModel = getResolvedWorkingModel() || model;
   res.json({
-    configured: Boolean(env.GEMINI_API_KEY),
-    model: env.GEMINI_MODEL,
-    message: env.GEMINI_API_KEY
-      ? 'Gemini AI Career Assistant is configured and ready.'
+    configured,
+    model: activeModel,
+    message: configured
+      ? `Gemini AI Career Assistant is configured and ready (${activeModel}).`
       : 'GEMINI_API_KEY is not set on the backend. Configure GEMINI_API_KEY in backend/.env to activate AI analysis.',
   });
 });
@@ -111,8 +68,8 @@ Return valid JSON with keys:
 RESUME:
 ${text.slice(0, 12000)}`;
 
-    const raw = await callGemini(prompt);
-    res.json({ result: parseJsonOrFallback(raw) });
+    const { text: raw, modelUsed } = await callGemini(prompt);
+    res.json({ result: parseJsonOrFallback(raw), modelUsed });
   })
 );
 
@@ -140,8 +97,8 @@ Return valid JSON with keys:
 JOB DESCRIPTION:
 ${jobDescription.slice(0, 12000)}`;
 
-    const raw = await callGemini(prompt);
-    res.json({ result: parseJsonOrFallback(raw) });
+    const { text: raw, modelUsed } = await callGemini(prompt);
+    res.json({ result: parseJsonOrFallback(raw), modelUsed });
   })
 );
 
@@ -171,8 +128,8 @@ ${text.slice(0, 8000)}
 JOB DESCRIPTION:
 ${jobDescription.slice(0, 8000)}`;
 
-    const raw = await callGemini(prompt);
-    res.json({ result: parseJsonOrFallback(raw) });
+    const { text: raw, modelUsed } = await callGemini(prompt);
+    res.json({ result: parseJsonOrFallback(raw), modelUsed });
   })
 );
 
@@ -199,8 +156,8 @@ Return valid JSON with keys:
 
 ${jobDescription ? `JOB DESCRIPTION:\n${jobDescription.slice(0, 8000)}` : 'No job description provided; keep questions grounded in the stated role.'}`;
 
-    const raw = await callGemini(prompt);
-    res.json({ result: parseJsonOrFallback(raw) });
+    const { text: raw, modelUsed } = await callGemini(prompt);
+    res.json({ result: parseJsonOrFallback(raw), modelUsed });
   })
 );
 
@@ -230,8 +187,8 @@ ${text.slice(0, 7000)}
 
 ${jobDescription ? `JOB DESCRIPTION:\n${jobDescription.slice(0, 5000)}` : ''}`;
 
-    const raw = await callGemini(prompt);
-    res.json({ result: parseJsonOrFallback(raw) });
+    const { text: raw, modelUsed } = await callGemini(prompt);
+    res.json({ result: parseJsonOrFallback(raw), modelUsed });
   })
 );
 
@@ -254,8 +211,8 @@ Return valid JSON with keys:
 - "projectIdeas": string[]
 - "nextSteps": string[]`;
 
-    const raw = await callGemini(prompt);
-    res.json({ result: parseJsonOrFallback(raw) });
+    const { text: raw, modelUsed } = await callGemini(prompt);
+    res.json({ result: parseJsonOrFallback(raw), modelUsed });
   })
 );
 

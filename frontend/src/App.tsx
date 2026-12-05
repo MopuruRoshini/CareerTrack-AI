@@ -24,6 +24,11 @@ import { SettingsPage } from './pages/SettingsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { AiAssistantPage } from './pages/AiAssistantPage';
 import { PendingVerificationPage } from './pages/PendingVerificationPage';
+import { GmailActivityPage } from './pages/GmailActivityPage';
+import { AutoDetectedApplicationsPage } from './pages/AutoDetectedApplicationsPage';
+import { DuplicateActivityPage } from './pages/DuplicateActivityPage';
+import { InternshipEligibilityPage } from './pages/InternshipEligibilityPage';
+import { VoiceAssistantPage } from './pages/VoiceAssistantPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -90,6 +95,30 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <PendingVerificationPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/gmail/activity"
+        element={
+          <ProtectedRoute>
+            <GmailActivityPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/gmail/auto-detected"
+        element={
+          <ProtectedRoute>
+            <AutoDetectedApplicationsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/gmail/duplicates"
+        element={
+          <ProtectedRoute>
+            <DuplicateActivityPage />
           </ProtectedRoute>
         }
       />
@@ -210,6 +239,22 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <AiAssistantPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/internship-eligibility"
+        element={
+          <ProtectedRoute>
+            <InternshipEligibilityPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/voice-assistant"
+        element={
+          <ProtectedRoute>
+            <VoiceAssistantPage />
           </ProtectedRoute>
         }
       />

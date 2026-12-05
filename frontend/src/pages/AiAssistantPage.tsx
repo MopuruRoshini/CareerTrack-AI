@@ -46,7 +46,15 @@ export function AiAssistantPage() {
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
-    api.get('/ai/status').then((res) => setAiStatus(res.data)).catch(() => {});
+    api
+      .get('/ai/status')
+      .then((res) => setAiStatus(res.data))
+      .catch((err) =>
+        setAiStatus({
+          configured: false,
+          message: getApiErrorMessage(err, 'Unable to check AI configuration status.'),
+        })
+      );
     api.get('/documents').then((res) => setResumes(res.data.resumes || [])).catch(() => {});
   }, []);
 

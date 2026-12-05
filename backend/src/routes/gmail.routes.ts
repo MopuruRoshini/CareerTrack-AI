@@ -33,7 +33,6 @@ function verifyOAuthState(state: string): OAuthStatePayload {
   return jwt.verify(state, env.JWT_SECRET) as OAuthStatePayload;
 }
 
-// Public Google OAuth 2.0 Callback
 router.get(
   '/oauth/callback',
   asyncHandler(async (req: Request, res: Response) => {
@@ -104,7 +103,6 @@ router.get(
         },
       });
 
-      // Trigger initial sync immediately so applications appear on the dashboard right away
       await syncUserGmail(parsedState.userId, 'INITIAL').catch((err) => {
         console.warn('Initial Gmail sync warning:', err instanceof Error ? err.message : err);
       });
@@ -117,7 +115,6 @@ router.get(
   })
 );
 
-// Public Pub/Sub Push Webhook for near-real-time Gmail updates
 router.post(
   '/webhook',
   asyncHandler(async (req: Request, res: Response) => {
@@ -145,14 +142,13 @@ router.post(
         }
       }
     } catch {
-      // Acknowledge invalid Pub/Sub payload gracefully to prevent retry storms
+      // Acknowledge invalid Pub/Sub payload gracefully
     }
 
     res.status(200).json({ ok: true });
   })
 );
 
-// All routes below require an authenticated CareerTrack user
 router.use(requireAuth);
 
 router.get(
@@ -249,7 +245,7 @@ router.post(
         await defaultGmailClient.revokeToken(tokenToRevoke);
       }
     } catch {
-      // Continue disconnecting locally even if Google revoke fails
+      // Continue disconnecting locally
     }
 
     await prisma.gmailAccount.update({

@@ -218,7 +218,6 @@ export async function processClassifiedEmail(
     extracted.applicationReferenceId
   );
 
-  // Case 1: Matches an existing application
   if (existingApp) {
     const isDuplicateConfirmation =
       classification.eventType === 'APPLIED' &&
@@ -270,7 +269,6 @@ export async function processClassifiedEmail(
       return { outcome: 'duplicate', applicationId: existingApp.id, detectionId: det.id };
     }
 
-    // Check stage progression intelligence: do not downgrade OFFER/INTERVIEW back to earlier non-terminal stage
     const canTransition =
       targetStatus === 'REJECTED' ||
       (existingApp.status !== 'OFFER' &&
@@ -355,7 +353,6 @@ export async function processClassifiedEmail(
     return { outcome: 'updated', applicationId: existingApp.id, detectionId: det.id };
   }
 
-  // Case 2: No matching application -> High confidence auto-create vs Pending Verification
   if (
     classification.confidence === 'HIGH' &&
     extracted.companyName &&
@@ -463,7 +460,6 @@ export async function processClassifiedEmail(
     };
   }
 
-  // Case 3: Ambiguous or incomplete -> Pending Verification
   const pending = await prisma.emailDetection.create({
     data: {
       userId,
@@ -574,7 +570,6 @@ export async function syncUserGmail(
       else if (result.outcome === 'duplicate') duplicatesIgnored += 1;
     }
 
-    // Optional Gmail users.watch renewal if Pub/Sub topic is configured
     let watchExpiration = account.watchExpiration;
     if (
       env.GMAIL_PUBSUB_TOPIC &&

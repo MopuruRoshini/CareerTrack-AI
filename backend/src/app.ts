@@ -13,11 +13,13 @@ import calendarRoutes from './routes/calendar.routes.js';
 import companiesRoutes from './routes/companies.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 import documentsRoutes from './routes/documents.routes.js';
+import eligibilityRoutes from './routes/eligibility.routes.js';
 import gmailRoutes from './routes/gmail.routes.js';
 import goalsRoutes from './routes/goals.routes.js';
 import interviewsRoutes from './routes/interviews.routes.js';
 import notificationsRoutes from './routes/notifications.routes.js';
 import profileRoutes from './routes/profile.routes.js';
+import voiceRoutes from './routes/voice.routes.js';
 
 export function createApp() {
   const app = express();
@@ -82,6 +84,8 @@ export function createApp() {
   app.use('/api/profile', profileRoutes);
   app.use('/api/ai', aiRoutes);
   app.use('/api/gmail', gmailRoutes);
+  app.use('/api/eligibility', eligibilityRoutes);
+  app.use('/api/voice', voiceRoutes);
 
   app.use('/api/*', (_req, res) => {
     res.status(404).json({ error: 'API route not found' });

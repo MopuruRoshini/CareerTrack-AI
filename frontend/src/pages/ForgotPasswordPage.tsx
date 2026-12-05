@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Rocket, KeyRound, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
+import { KeyRound, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
 import { api, getApiErrorMessage } from '../lib/api';
 import { useToast } from '../context/ToastContext';
 
@@ -56,11 +56,12 @@ export function ForgotPasswordPage() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-slate-50 dark:bg-obsidian-950">
       <div className="w-full max-w-md card-surface p-8">
-        <Link to="/" className="flex items-center gap-2.5 mb-6">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center text-white">
-            <Rocket className="w-5 h-5" />
-          </div>
-          <span className="font-display font-bold text-lg">CareerTrack AI</span>
+        <Link to="/" className="inline-flex items-center mb-6">
+          <img
+            src="/brand/careertrack-wordmark.png"
+            alt="CareerTrack AI"
+            className="h-10 sm:h-11 w-auto object-contain rounded-lg"
+          />
         </Link>
 
         <div className="flex items-center gap-2 mb-2">

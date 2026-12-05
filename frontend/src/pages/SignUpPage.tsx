@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
-import { Rocket, ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getApiErrorMessage } from '../lib/api';
@@ -40,11 +40,12 @@ export function SignUpPage() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-slate-50 dark:bg-obsidian-950">
       <div className="w-full max-w-md card-surface p-8">
-        <Link to="/" className="flex items-center gap-2.5 mb-6">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center text-white">
-            <Rocket className="w-5 h-5" />
-          </div>
-          <span className="font-display font-bold text-lg">CareerTrack AI</span>
+        <Link to="/" className="inline-flex items-center mb-6">
+          <img
+            src="/brand/careertrack-wordmark.png"
+            alt="CareerTrack AI"
+            className="h-10 sm:h-11 w-auto object-contain rounded-lg"
+          />
         </Link>
 
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Create your account</h1>

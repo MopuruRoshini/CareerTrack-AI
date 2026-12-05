@@ -1,7 +1,42 @@
 import dotenv from 'dotenv';
+import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
-dotenv.config();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+export const BACKEND_ENV_PATH = path.resolve(__dirname, '../../.env');
+
+export function loadBackendEnv(forceRefresh = false): void {
+  if (!fs.existsSync(BACKEND_ENV_PATH)) {
+    dotenv.config();
+    return;
+  }
+
+  const result = dotenv.config({ path: BACKEND_ENV_PATH });
+  if (result.parsed) {
+    for (const [key, value] of Object.entries(result.parsed)) {
+      const current = process.env[key];
+      if (forceRefresh || current === undefined || current.trim() === '') {
+        if (value !== undefined && value.trim() !== '') {
+          process.env[key] = value;
+        }
+      }
+    }
+  }
+}
+
+loadBackendEnv(false);
+
+export function getGeminiConfig(): { apiKey: string; model: string } {
+  if (process.env.NODE_ENV !== 'test') {
+    loadBackendEnv(true);
+  }
+  return {
+    apiKey: (process.env.GEMINI_API_KEY || '').trim(),
+    model: (process.env.GEMINI_MODEL || '').trim() || 'gemini-2.5-flash',
+  };
+}
 
 export const env = {
   NODE_ENV: process.env.NODE_ENV || 'development',

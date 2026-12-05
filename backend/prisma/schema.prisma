@@ -146,9 +146,14 @@ model User {
   tags              Tag[]
   gmailAccount      GmailAccount?
   gmailSyncHistory  GmailSyncHistory[]
-  processedMessages ProcessedMessageId[]
-  emailDetections   EmailDetection[]
-  emailEvidence     ApplicationEmailEvidence[]
+  processedMessages     ProcessedMessageId[]
+  emailDetections       EmailDetection[]
+  emailEvidence         ApplicationEmailEvidence[]
+  studentProfile        StudentProfile?
+  opportunities         Opportunity[]
+  eligibilityChecks     EligibilityCheck[]
+  voiceConversations    VoiceConversation[]
+  voiceMessages         VoiceMessage[]
 
   @@index([email])
 }
@@ -605,4 +610,165 @@ model ApplicationEmailEvidence {
   @@unique([userId, applicationId, gmailMessageId])
   @@index([applicationId, receivedAt])
   @@index([userId])
+}
+
+// ==================================================
+// MODULE 1: INTERNSHIP ELIGIBILITY CHECKER
+// ==================================================
+
+enum EligibilityVerdict {
+  ELIGIBLE
+  NOT_ELIGIBLE
+  NEEDS_VERIFICATION
+}
+
+enum OpportunityPaidStatus {
+  PAID
+  UNPAID
+  STIPEND_UNKNOWN
+}
+
+model StudentProfile {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  fullName             String
+  degree               String?
+  branch               String?
+  college              String?
+  graduationYear       Int?
+  cgpa                 Float?
+  cgpaScale            Float     @default(10.0)
+  activeBacklogs       Int       @default(0)
+  backlogHistoryCount  Int       @default(0)
+  technicalSkills      String[]  @default([])
+  certifications       String[]  @default([])
+  projects             Json?
+  internshipExperience Json?
+  preferredRoles       String[]  @default([])
+  preferredWorkMode    WorkMode?
+  paidInternshipOnly   Boolean   @default(true)
+  minExpectedStipend   Int?
+  stipendCurrency      String    @default("INR")
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eligibilityChecks EligibilityCheck[]
+
+  @@index([userId])
+}
+
+model Opportunity {
+  id                   String                @id @default(cuid())
+  userId               String
+  company              String
+  role                 String
+  sourceType           String                @default("PASTED")
+  applicationUrl       String?
+  rawDescription       String?
+  jobType              JobType               @default(INTERNSHIP)
+  allowedDegrees       String[]              @default([])
+  allowedBranches      String[]              @default([])
+  allowedGradYears     Int[]                 @default([])
+  minCgpa              Float?
+  maxBacklogsAllowed   Int?
+  requiredSkills       String[]              @default([])
+  preferredSkills      String[]              @default([])
+  experienceRequired   String?
+  minExperienceMonths  Int?
+  internshipDuration   String?
+  durationMonths       Int?
+  stipendText          String?
+  stipendMin           Int?
+  stipendMax           Int?
+  currency             String                @default("INR")
+  paidStatus           OpportunityPaidStatus @default(STIPEND_UNKNOWN)
+  location             String?
+  workMode             WorkMode?
+  deadline             DateTime?
+  isSaved              Boolean               @default(true)
+  linkedApplicationId  String?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eligibilityChecks EligibilityCheck[]
+
+  @@index([userId, paidStatus])
+  @@index([userId, createdAt])
+}
+
+model EligibilityCheck {
+  id                        String                @id @default(cuid())
+  userId                    String
+  studentProfileId          String?
+  opportunityId             String?
+  company                   String
+  role                      String
+  overallScore              Int
+  verdict                   EligibilityVerdict
+  degreeCompatible          String
+  gradYearCompatible        String
+  cgpaCompatible            String
+  skillsMatchPercent        Int
+  experienceCompatible      String
+  backlogCompatible         String
+  paidClassification        OpportunityPaidStatus
+  matchedSkills             String[]              @default([])
+  missingSkills             String[]              @default([])
+  missingPreferredSkills    String[]              @default([])
+  failedRequirements        String[]              @default([])
+  verificationNeededItems   String[]              @default([])
+  recommendedImprovements   String[]              @default([])
+  breakdown                 Json
+  snapshotOpportunity       Json
+  createdAt                 DateTime              @default(now())
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  studentProfile StudentProfile? @relation(fields: [studentProfileId], references: [id], onDelete: SetNull)
+  opportunity    Opportunity?    @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([userId, verdict])
+}
+
+// ==================================================
+// MODULE 3: AI VOICE ASSISTANT
+// ==================================================
+
+enum VoiceMessageRole {
+  USER
+  ASSISTANT
+}
+
+model VoiceConversation {
+  id        String         @id @default(cuid())
+  userId    String
+  title     String         @default("CareerTrack Voice Session")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages VoiceMessage[]
+
+  @@index([userId, updatedAt])
+}
+
+model VoiceMessage {
+  id              String           @id @default(cuid())
+  conversationId  String
+  userId          String
+  role            VoiceMessageRole
+  content         String
+  inputMode       String           @default("VOICE")
+  modelUsed       String?
+  suggestedAction Json?
+  toolsUsed       String[]         @default([])
+  createdAt       DateTime         @default(now())
+
+  conversation VoiceConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([userId, createdAt])
 }

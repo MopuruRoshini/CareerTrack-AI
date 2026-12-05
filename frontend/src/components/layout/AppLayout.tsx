@@ -24,8 +24,10 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  Rocket,
   MailQuestion,
+  Mail,
+  ShieldCheck,
+  Mic,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
@@ -37,6 +39,7 @@ const NAV_GROUPS = [
       { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
       { to: '/applications', label: 'My Applications', icon: Briefcase },
       { to: '/applications/pending', label: 'Pending Verification', icon: MailQuestion },
+      { to: '/gmail/activity', label: 'Gmail Activity', icon: Mail },
       { to: '/applications/new', label: 'Add Application', icon: PlusCircle },
       { to: '/kanban', label: 'Kanban Board', icon: Kanban },
       { to: '/calendar', label: 'Calendar', icon: CalendarDays },
@@ -49,7 +52,9 @@ const NAV_GROUPS = [
       { to: '/assessments', label: 'Assessments', icon: ClipboardCheck },
       { to: '/companies', label: 'Companies', icon: Building2 },
       { to: '/documents', label: 'Documents & Resumes', icon: FileText },
+      { to: '/internship-eligibility', label: 'Internship Eligibility', icon: ShieldCheck },
       { to: '/ai-assistant', label: 'AI Career Assistant', icon: Sparkles },
+      { to: '/voice-assistant', label: 'AI Voice Assistant', icon: Mic },
     ],
   },
   {
@@ -98,9 +103,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between px-4 h-16 border-b border-slate-200 dark:border-slate-800/80">
         <Link to="/dashboard" className="flex items-center gap-2.5 overflow-hidden">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 via-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-glow-purple shrink-0">
-            <Rocket className="w-5 h-5" />
-          </div>
+          <img
+            src="/brand/careertrack-icon.png"
+            alt="CareerTrack AI"
+            className="w-9 h-9 rounded-xl object-contain shrink-0 shadow-glow-purple"
+          />
           {!collapsed && (
             <div className="truncate">
               <span className="font-display font-bold text-base tracking-tight text-slate-900 dark:text-white">

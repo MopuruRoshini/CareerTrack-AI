@@ -25,3 +25,8 @@ npm-debug.log*
 Thumbs.db
 coverage/
 **/coverage/
+
+# Protect all environment-specific secret files
+.env.*
+!.env.example
+!**/.env.example

@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  Rocket,
   ArrowRight,
   Kanban,
   BarChart3,
@@ -68,13 +67,12 @@ export function LandingPage() {
       {/* Navbar */}
       <header className="relative z-10 border-b border-slate-200/80 dark:border-white/10 backdrop-blur-xl bg-white/70 dark:bg-obsidian-950/70 sticky top-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 via-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-glow-purple">
-              <Rocket className="w-5 h-5" />
-            </div>
-            <span className="font-display font-bold text-lg tracking-tight">
-              CareerTrack <span className="text-cyan-500">AI</span>
-            </span>
+          <Link to="/" className="flex items-center">
+            <img
+              src="/brand/careertrack-wordmark.png"
+              alt="CareerTrack AI"
+              className="h-9 sm:h-10 w-auto object-contain rounded-lg"
+            />
           </Link>
 
           <div className="flex items-center gap-3">

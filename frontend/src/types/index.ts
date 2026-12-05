@@ -323,3 +323,145 @@ export interface CareerGoal {
   status: GoalStatus;
   createdAt: string;
 }
+
+export type EligibilityVerdict = 'ELIGIBLE' | 'NOT_ELIGIBLE' | 'NEEDS_VERIFICATION';
+export type OpportunityPaidStatus = 'PAID' | 'UNPAID' | 'STIPEND_UNKNOWN';
+export type CompatibilityState = 'MATCH' | 'MISMATCH' | 'UNKNOWN';
+
+export interface StudentProjectItem {
+  title: string;
+  description: string;
+  techStack: string[];
+  url?: string | null;
+}
+
+export interface StudentInternshipExpItem {
+  company: string;
+  role: string;
+  durationMonths: number;
+  paid: boolean;
+  description: string;
+}
+
+export interface StudentProfile {
+  id: string;
+  userId: string;
+  fullName: string;
+  degree?: string | null;
+  branch?: string | null;
+  college?: string | null;
+  graduationYear?: number | null;
+  cgpa?: number | null;
+  cgpaScale: number;
+  activeBacklogs: number;
+  backlogHistoryCount: number;
+  technicalSkills: string[];
+  certifications: string[];
+  projects?: StudentProjectItem[] | null;
+  internshipExperience?: StudentInternshipExpItem[] | null;
+  preferredRoles: string[];
+  preferredWorkMode?: WorkMode | null;
+  paidInternshipOnly: boolean;
+  minExpectedStipend?: number | null;
+  stipendCurrency: string;
+  updatedAt: string;
+}
+
+export interface OpportunityItem {
+  id: string;
+  company: string;
+  role: string;
+  sourceType: string;
+  applicationUrl?: string | null;
+  rawDescription?: string | null;
+  jobType: JobType;
+  allowedDegrees: string[];
+  allowedBranches: string[];
+  allowedGradYears: number[];
+  minCgpa?: number | null;
+  maxBacklogsAllowed?: number | null;
+  requiredSkills: string[];
+  preferredSkills: string[];
+  experienceRequired?: string | null;
+  minExperienceMonths?: number | null;
+  internshipDuration?: string | null;
+  durationMonths?: number | null;
+  stipendText?: string | null;
+  stipendMin?: number | null;
+  stipendMax?: number | null;
+  currency: string;
+  paidStatus: OpportunityPaidStatus;
+  location?: string | null;
+  workMode?: WorkMode | null;
+  deadline?: string | null;
+  linkedApplicationId?: string | null;
+  createdAt: string;
+}
+
+export interface EligibilityRequirementRow {
+  criterion: string;
+  category: 'MANDATORY' | 'PREFERRED';
+  status: CompatibilityState;
+  requiredValue: string;
+  studentValue: string;
+  detail: string;
+}
+
+export interface EligibilityCheckItem {
+  id: string;
+  opportunityId?: string | null;
+  company: string;
+  role: string;
+  overallScore: number;
+  verdict: EligibilityVerdict;
+  degreeCompatible: CompatibilityState;
+  gradYearCompatible: CompatibilityState;
+  cgpaCompatible: CompatibilityState;
+  skillsMatchPercent: number;
+  experienceCompatible: CompatibilityState;
+  backlogCompatible: CompatibilityState;
+  paidClassification: OpportunityPaidStatus;
+  matchedSkills: string[];
+  missingSkills: string[];
+  missingPreferredSkills: string[];
+  failedRequirements: string[];
+  verificationNeededItems: string[];
+  recommendedImprovements: string[];
+  breakdown: {
+    mandatory: EligibilityRequirementRow[];
+    preferred: EligibilityRequirementRow[];
+    summary: string;
+  };
+  snapshotOpportunity: Partial<OpportunityItem>;
+  createdAt: string;
+}
+
+export interface VoiceSuggestedAction {
+  type: 'CREATE_REMINDER' | 'CREATE_GOAL' | 'PREPARE_APPLICATION';
+  label: string;
+  summary: string;
+  requiresConfirmation: true;
+  status: 'PENDING_CONFIRMATION' | 'CONFIRMED' | 'DISMISSED';
+  payload: Record<string, unknown>;
+}
+
+export interface VoiceMessageItem {
+  id: string;
+  conversationId: string;
+  role: 'USER' | 'ASSISTANT';
+  content: string;
+  inputMode: 'VOICE' | 'TEXT';
+  modelUsed?: string | null;
+  toolsUsed: string[];
+  suggestedAction?: VoiceSuggestedAction | null;
+  createdAt: string;
+}
+
+export interface VoiceConversationSummary {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  _count?: { messages: number };
+  messages?: Array<{ content: string; createdAt: string; role: string }>;
+}

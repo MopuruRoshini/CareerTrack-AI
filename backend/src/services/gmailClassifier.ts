@@ -134,7 +134,6 @@ function extractCompanyAndRole(
 
   const text = `${subject}\n${body}`;
 
-  // Pattern 1: "application for <Role> at <Company>" or "applied for <Role> at <Company>"
   const roleAtCompanyPatterns = [
     /(?:application(?:\s+(?:submitted|received|confirmed|sent|update))?|applied|applying|considering you|interview|assessment|offer|shortlisted)\s+(?:for|to)\s+(?:the\s+)?([A-Z0-9][^.!?\n]{2,70}?)\s+(?:at|with|@)\s+([A-Z][A-Za-z0-9&.,' -]{1,50}?)(?=\s+(?:has been|was|is|successfully|on|via|through|today|yesterday)\b|\s*[.!?\n(,]|$)/i,
     /([A-Z0-9][^.!?\n]{2,60}?)\s+at\s+([A-Z][A-Za-z0-9&.,' -]{1,50}?)\s*[-–|:]\s*(?:application|interview|assessment|thank you|confirmation)/i,
@@ -155,7 +154,6 @@ function extractCompanyAndRole(
     }
   }
 
-  // Pattern 2: "Thank you for applying to <Company>" / "received your application at <Company>"
   if (!companyName) {
     const compMatches = [
       /(?:thank you for applying to|thanks for applying to|application (?:submitted|received) (?:to|at)|welcome to|interview with|offer from)\s+([A-Z][A-Za-z0-9&.,' -]{1,50}?)(?:\s+for|\s*[.!?\n,-]|$)/i,
@@ -170,7 +168,6 @@ function extractCompanyAndRole(
     }
   }
 
-  // Pattern 3: explicit labels "Role:" / "Position:" / "Job Title:" / "Company:"
   if (!jobTitle) {
     const roleLabel = text.match(/(?:job title|position|role|opportunity)\s*:\s*([^\n\r|]{2,80})/i);
     if (roleLabel?.[1]) jobTitle = cleanEntity(roleLabel[1]);
@@ -180,7 +177,6 @@ function extractCompanyAndRole(
     if (compLabel?.[1]) companyName = cleanEntity(compLabel[1]);
   }
 
-  // Pattern 4: Fallback company from display name or non-aggregator sender domain
   if (!companyName) {
     const display = extractDisplayName(fromHeader);
     if (display && !/linkedin|indeed|naukri|internshala|unstop|wellfound|greenhouse|lever|workday/i.test(display)) {
@@ -200,7 +196,6 @@ function extractCompanyAndRole(
     }
   }
 
-  // Pattern 5: Fallback role from subject like "Your application for Software Engineer Intern"
   if (!jobTitle) {
     const roleOnly = text.match(
       /(?:application|applied|interview|assessment|shortlisted)\s+(?:for|to)\s+(?:the\s+)?(?:role\s+of\s+|position\s+of\s+)?([A-Za-z0-9][A-Za-z0-9/+&(), -]{2,70}?)(?:\s+was|\s+has|\s+is|\s*[-–.!?\n]|$)/i
@@ -272,7 +267,6 @@ export function classifyAndExtractEmail(input: RawEmailInput): ClassificationRes
   const senderEmail = extractEmailAddress(input.from);
   const fullText = `${input.subject}\n${input.bodyText}`;
 
-  // 1. Filter promotional / digest / newsletter emails
   const isPromoSubject = PROMO_PATTERNS.some((p) => p.test(fullText));
   const hasPersonalApplicationSignal =
     /your application|thank you for applying|thanks for applying|we received your application|application (?:submitted|received|confirmation|status)|shortlisted|coding (?:test|assessment|challenge)|online assessment|invite you to (?:an )?interview|interview invitation|pleased to offer|job offer|unfortunately|not moving forward|other candidates/i.test(
@@ -287,7 +281,6 @@ export function classifyAndExtractEmail(input: RawEmailInput): ClassificationRes
     return buildIgnored(input, senderEmail, 'Newsletter or bulk marketing message');
   }
 
-  // 2. Stage Classification (strict priority order; never confuse interview invite with offer!)
   let eventType: DetectedEventType = 'IGNORED';
   let stageScore = 0;
   let reason = '';
@@ -349,7 +342,6 @@ export function classifyAndExtractEmail(input: RawEmailInput): ClassificationRes
     return buildIgnored(input, senderEmail, 'Unrelated non-recruitment email');
   }
 
-  // 3. Extract fields
   const { companyName, jobTitle } = extractCompanyAndRole(
     input.subject,
     input.bodyText,
@@ -368,7 +360,6 @@ export function classifyAndExtractEmail(input: RawEmailInput): ClassificationRes
   const interviewDate =
     eventType === 'INTERVIEW' ? extractFutureDate(input.bodyText, 'interview') : null;
 
-  // 4. Confidence Scoring
   let score = stageScore;
   if (companyName) score += 20;
   if (jobTitle) score += 20;
@@ -383,7 +374,6 @@ export function classifyAndExtractEmail(input: RawEmailInput): ClassificationRes
     confidence = 'MEDIUM';
   }
 
-  // If missing company or job title on a new application, downgrade to AMBIGUOUS so it enters Pending Verification
   if (confidence !== 'HIGH') {
     if (!companyName || !jobTitle) {
       reason = `${reason} (missing ${!companyName && !jobTitle ? 'company and role' : !companyName ? 'company name' : 'job title'})`;

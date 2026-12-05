@@ -233,29 +233,57 @@ export function GmailSyncWidget({
 
       {stats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-          <div className="rounded-xl bg-slate-100/80 dark:bg-obsidian-950/70 p-3">
-            <p className="text-[11px] text-slate-400">Emails Processed</p>
-            <p className="text-lg font-bold mt-0.5">{stats.totalProcessed}</p>
-          </div>
-          <div className="rounded-xl bg-slate-100/80 dark:bg-obsidian-950/70 p-3">
-            <p className="text-[11px] text-slate-400">Auto-Detected Apps</p>
-            <p className="text-lg font-bold text-cyan-400 mt-0.5">{stats.autoDetectedApps}</p>
-          </div>
+          <Link
+            to="/gmail/activity"
+            className="group rounded-xl border border-transparent bg-slate-100/80 dark:bg-obsidian-950/70 p-3 hover:border-purple-500/40 hover:bg-slate-200/70 dark:hover:bg-obsidian-900 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-500/50"
+          >
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+              <span>Emails Processed</span>
+              <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
+            </p>
+            <p className="text-lg font-bold mt-0.5 text-slate-900 dark:text-white">
+              {stats.totalProcessed}
+            </p>
+          </Link>
+
+          <Link
+            to="/gmail/auto-detected"
+            className="group rounded-xl border border-transparent bg-slate-100/80 dark:bg-obsidian-950/70 p-3 hover:border-cyan-500/40 hover:bg-slate-200/70 dark:hover:bg-obsidian-900 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+          >
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+              <span>Auto-Detected Applications</span>
+              <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
+            </p>
+            <p className="text-lg font-bold text-cyan-500 dark:text-cyan-400 mt-0.5">
+              {stats.autoDetectedApps}
+            </p>
+          </Link>
+
           <Link
             to="/applications/pending"
-            className="rounded-xl bg-slate-100/80 dark:bg-obsidian-950/70 p-3 hover:ring-1 hover:ring-amber-400/50 transition"
+            className="group rounded-xl border border-transparent bg-slate-100/80 dark:bg-obsidian-950/70 p-3 hover:border-amber-500/40 hover:bg-slate-200/70 dark:hover:bg-obsidian-900 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500/50"
           >
-            <p className="text-[11px] text-slate-400 flex items-center justify-between">
-              Pending Verification <ArrowUpRight className="w-3 h-3" />
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+              <span>Pending Verification</span>
+              <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
             </p>
-            <p className="text-lg font-bold text-amber-400 mt-0.5">
+            <p className="text-lg font-bold text-amber-500 dark:text-amber-400 mt-0.5">
               {stats.pendingVerificationCount}
             </p>
           </Link>
-          <div className="rounded-xl bg-slate-100/80 dark:bg-obsidian-950/70 p-3">
-            <p className="text-[11px] text-slate-400">Duplicates Ignored</p>
-            <p className="text-lg font-bold text-slate-300 mt-0.5">{stats.duplicatesIgnored}</p>
-          </div>
+
+          <Link
+            to="/gmail/duplicates"
+            className="group rounded-xl border border-transparent bg-slate-100/80 dark:bg-obsidian-950/70 p-3 hover:border-purple-500/40 hover:bg-slate-200/70 dark:hover:bg-obsidian-900 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-500/50"
+          >
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+              <span>Duplicates Ignored</span>
+              <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
+            </p>
+            <p className="text-lg font-bold text-slate-700 dark:text-slate-300 mt-0.5">
+              {stats.duplicatesIgnored}
+            </p>
+          </Link>
         </div>
       )}
     </div>
