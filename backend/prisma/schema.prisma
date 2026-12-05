@@ -1,0 +1,608 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum JobType {
+  FULL_TIME
+  INTERNSHIP
+  PART_TIME
+  CONTRACT
+  FREELANCE
+}
+
+enum WorkMode {
+  REMOTE
+  HYBRID
+  ONSITE
+}
+
+enum ApplicationStatus {
+  WISHLIST
+  PREPARING
+  APPLIED
+  ASSESSMENT
+  SHORTLISTED
+  INTERVIEW
+  OFFER
+  REJECTED
+  WITHDRAWN
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum InterviewRound {
+  HR
+  TECHNICAL
+  CODING
+  MANAGERIAL
+  FINAL
+}
+
+enum InterviewMode {
+  ONLINE
+  ONSITE
+  PHONE
+}
+
+enum InterviewResult {
+  PENDING
+  PASSED
+  FAILED
+  CANCELLED
+}
+
+enum AssessmentStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  MISSED
+}
+
+enum EventType {
+  INTERVIEW
+  ASSESSMENT
+  DEADLINE
+  FOLLOW_UP
+  TASK
+  OTHER
+}
+
+enum ReminderType {
+  DEADLINE
+  INTERVIEW
+  ASSESSMENT
+  FOLLOW_UP
+  GOAL
+  CUSTOM
+}
+
+enum NotificationCategory {
+  DEADLINE
+  INTERVIEW
+  ASSESSMENT
+  FOLLOW_UP
+  GOAL
+  SYSTEM
+}
+
+enum DocumentCategory {
+  RESUME
+  COVER_LETTER
+  CERTIFICATE
+  OFFER_LETTER
+  OTHER
+}
+
+enum GoalStatus {
+  ACTIVE
+  COMPLETED
+  PAUSED
+}
+
+model User {
+  id                    String    @id @default(cuid())
+  email                 String    @unique
+  passwordHash          String
+  name                  String
+  headline              String?
+  bio                   String?
+  location              String?
+  targetRole            String?
+  targetSalary          String?
+  portfolioUrl          String?
+  linkedinUrl           String?
+  githubUrl             String?
+  themePreference       String    @default("dark")
+  notificationsEnabled  Boolean   @default(false)
+  emailRemindersEnabled Boolean   @default(false)
+  deadlineReminderDays  Int       @default(2)
+  resetTokenHash        String?
+  resetTokenExpiresAt   DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  applications      Application[]
+  statusHistories   ApplicationStatusHistory[]
+  companies         Company[]
+  interviews        Interview[]
+  assessments       Assessment[]
+  events            Event[]
+  reminders         Reminder[]
+  notifications     Notification[]
+  documents         Document[]
+  resumes           Resume[]
+  careerGoals       CareerGoal[]
+  careerTasks       CareerTask[]
+  tags              Tag[]
+  gmailAccount      GmailAccount?
+  gmailSyncHistory  GmailSyncHistory[]
+  processedMessages ProcessedMessageId[]
+  emailDetections   EmailDetection[]
+  emailEvidence     ApplicationEmailEvidence[]
+
+  @@index([email])
+}
+
+model Company {
+  id             String   @id @default(cuid())
+  userId         String
+  name           String
+  industry       String?
+  website        String?
+  careersPage    String?
+  location       String?
+  recruiterName  String?
+  recruiterEmail String?
+  recruiterPhone String?
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications Application[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model Document {
+  id            String           @id @default(cuid())
+  userId        String
+  applicationId String?
+  title         String
+  category      DocumentCategory @default(RESUME)
+  originalName  String
+  storedName    String
+  mimeType      String
+  sizeBytes     Int
+  storagePath   String
+  extractedText String?
+  version       String           @default("v1.0")
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  resume      Resume?
+
+  @@index([userId, category])
+  @@index([applicationId])
+}
+
+model Resume {
+  id           String   @id @default(cuid())
+  userId       String
+  documentId   String?  @unique
+  title        String
+  versionLabel String   @default("v1.0")
+  targetRole   String?
+  summaryText  String?
+  extractedText String?
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document     Document?     @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  applications Application[]
+
+  @@index([userId])
+}
+
+model Application {
+  id                String            @id @default(cuid())
+  userId            String
+  companyId         String?
+  resumeId          String?
+  companyName       String
+  jobTitle          String
+  jobDescription    String?
+  jobType           JobType           @default(FULL_TIME)
+  jobLocation       String?
+  workMode          WorkMode          @default(HYBRID)
+  companyWebsite    String?
+  jobPostingUrl     String?
+  applicationSource String?
+  applicationDate   DateTime?
+  deadline          DateTime?
+  salaryMin         Int?
+  salaryMax         Int?
+  salaryRange       String?
+  stipend           String?
+  currency          String            @default("USD")
+  status            ApplicationStatus @default(WISHLIST)
+  customStatusLabel String?
+  priority          Priority          @default(MEDIUM)
+  recruiterName     String?
+  recruiterEmail    String?
+  recruiterPhone    String?
+  notes             String?
+  resumeUsed        String?
+  coverLetter       String?
+  nextFollowUpDate  DateTime?
+  firstResponseAt   DateTime?
+  isAutoDetected    Boolean           @default(false)
+  externalReferenceId String?
+  detectedAt        DateTime?
+  kanbanOrder       Int               @default(0)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  user            User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company         Company?                   @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  resume          Resume?                    @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  statusHistory   ApplicationStatusHistory[]
+  interviews      Interview[]
+  assessments     Assessment[]
+  events          Event[]
+  reminders       Reminder[]
+  documents       Document[]
+  careerTasks     CareerTask[]
+  tags            Tag[]
+  emailEvidence   ApplicationEmailEvidence[]
+  emailDetections EmailDetection[]
+
+  @@index([userId, status])
+  @@index([userId, applicationDate])
+  @@index([companyId])
+  @@index([userId, isAutoDetected])
+}
+
+model ApplicationStatusHistory {
+  id            String             @id @default(cuid())
+  applicationId String
+  userId        String
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus
+  customLabel   String?
+  note          String?
+  changedAt     DateTime           @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, changedAt])
+  @@index([userId])
+}
+
+model Interview {
+  id             String          @id @default(cuid())
+  userId         String
+  applicationId  String
+  companyName    String
+  position       String
+  round          InterviewRound  @default(HR)
+  interviewDate  DateTime
+  interviewTime  String?
+  mode           InterviewMode   @default(ONLINE)
+  locationOrLink String?
+  interviewer    String?
+  prepNotes      String?
+  questionsAsked String?
+  feedback       String?
+  result         InterviewResult @default(PENDING)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([userId, interviewDate])
+  @@index([applicationId])
+}
+
+model Assessment {
+  id              String           @id @default(cuid())
+  userId          String
+  applicationId   String
+  title           String
+  platform        String?
+  assessmentType  String           @default("CODING")
+  dueDate         DateTime
+  durationMinutes Int?
+  submissionUrl   String?
+  score           String?
+  status          AssessmentStatus @default(PENDING)
+  notes           String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([userId, dueDate])
+  @@index([applicationId])
+}
+
+model Event {
+  id            String    @id @default(cuid())
+  userId        String
+  applicationId String?
+  title         String
+  description   String?
+  eventType     EventType @default(OTHER)
+  startDate     DateTime
+  endDate       DateTime?
+  allDay        Boolean   @default(false)
+  location      String?
+  color         String?
+  completed     Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  reminders   Reminder[]
+
+  @@index([userId, startDate])
+}
+
+model Reminder {
+  id            String       @id @default(cuid())
+  userId        String
+  applicationId String?
+  eventId       String?
+  title         String
+  message       String?
+  remindAt      DateTime
+  reminderType  ReminderType @default(CUSTOM)
+  isSent        Boolean      @default(false)
+  isDismissed   Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application   Application?   @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  event         Event?         @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  notifications Notification[]
+
+  @@index([userId, remindAt])
+}
+
+model Notification {
+  id         String               @id @default(cuid())
+  userId     String
+  reminderId String?
+  title      String
+  message    String
+  category   NotificationCategory @default(SYSTEM)
+  isRead     Boolean              @default(false)
+  actionUrl  String?
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reminder Reminder? @relation(fields: [reminderId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead, createdAt])
+}
+
+model CareerGoal {
+  id           String     @id @default(cuid())
+  userId       String
+  title        String
+  description  String?
+  category     String     @default("APPLICATIONS")
+  targetValue  Int        @default(1)
+  currentValue Int        @default(0)
+  unit         String     @default("items")
+  deadline     DateTime?
+  status       GoalStatus @default(ACTIVE)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  user  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks CareerTask[]
+
+  @@index([userId, status])
+}
+
+model CareerTask {
+  id            String    @id @default(cuid())
+  userId        String
+  applicationId String?
+  goalId        String?
+  title         String
+  description   String?
+  dueDate       DateTime?
+  priority      Priority  @default(MEDIUM)
+  completed     Boolean   @default(false)
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  goal        CareerGoal?  @relation(fields: [goalId], references: [id], onDelete: SetNull)
+
+  @@index([userId, completed, dueDate])
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  color     String   @default("#8b5cf6")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications Application[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+enum GmailConnectionStatus {
+  CONNECTED
+  DISCONNECTED
+  EXPIRED
+  ERROR
+}
+
+enum GmailSyncType {
+  INITIAL
+  INCREMENTAL
+  MANUAL
+  WEBHOOK
+  SCHEDULED
+}
+
+enum GmailSyncStatus {
+  RUNNING
+  SUCCESS
+  FAILED
+}
+
+enum DetectionConfidence {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum EmailDetectionStatus {
+  AUTO_CREATED
+  UPDATED_EXISTING
+  PENDING_VERIFICATION
+  APPROVED
+  DISMISSED
+  DUPLICATE_IGNORED
+  IGNORED
+}
+
+model GmailAccount {
+  id                    String                @id @default(cuid())
+  userId                String                @unique
+  email                 String
+  encryptedAccessToken  String
+  encryptedRefreshToken String?
+  tokenExpiresAt        DateTime?
+  scope                 String
+  status                GmailConnectionStatus @default(CONNECTED)
+  lastHistoryId         String?
+  watchExpiration       DateTime?
+  lastSyncedAt          DateTime?
+  lastError             String?
+  connectedAt           DateTime              @default(now())
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  syncHistory GmailSyncHistory[]
+
+  @@index([email])
+  @@index([status])
+}
+
+model GmailSyncHistory {
+  id                       String          @id @default(cuid())
+  userId                   String
+  gmailAccountId           String
+  syncType                 GmailSyncType   @default(MANUAL)
+  status                   GmailSyncStatus @default(RUNNING)
+  emailsScanned            Int             @default(0)
+  applicationsCreated      Int             @default(0)
+  applicationsUpdated      Int             @default(0)
+  pendingVerificationCount Int             @default(0)
+  duplicatesIgnored        Int             @default(0)
+  errorMessage             String?
+  startedAt                DateTime        @default(now())
+  completedAt              DateTime?
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gmailAccount GmailAccount @relation(fields: [gmailAccountId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+  @@index([gmailAccountId])
+}
+
+model ProcessedMessageId {
+  id             String   @id @default(cuid())
+  userId         String
+  gmailMessageId String
+  threadId       String?
+  processedAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gmailMessageId])
+  @@index([userId])
+}
+
+model EmailDetection {
+  id                String               @id @default(cuid())
+  userId            String
+  applicationId     String?
+  gmailMessageId    String
+  threadId          String?
+  senderEmail       String
+  subject           String
+  receivedAt        DateTime
+  snippet           String?
+  detectedEventType String
+  confidence        DetectionConfidence
+  confidenceScore   Int                  @default(0)
+  status            EmailDetectionStatus @default(PENDING_VERIFICATION)
+  extractedData     Json
+  reason            String?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, gmailMessageId])
+  @@index([userId, status, receivedAt])
+}
+
+model ApplicationEmailEvidence {
+  id             String   @id @default(cuid())
+  userId         String
+  applicationId  String
+  gmailMessageId String
+  threadId       String?
+  senderEmail    String
+  subject        String
+  receivedAt     DateTime
+  detectedStage  String
+  snippet        String?
+  referenceId    String?
+  createdAt      DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, applicationId, gmailMessageId])
+  @@index([applicationId, receivedAt])
+  @@index([userId])
+}

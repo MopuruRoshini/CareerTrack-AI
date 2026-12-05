@@ -1,0 +1,16 @@
+{
+  "name": "careertrack-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CareerTrack AI — Personal Job & Internship Tracker SaaS Platform",
+  "scripts": {
+    "dev": "concurrently \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "prisma:generate": "npm --prefix backend run prisma:generate",
+    "prisma:migrate": "npm --prefix backend run prisma:migrate"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
